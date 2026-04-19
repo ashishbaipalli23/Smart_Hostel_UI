@@ -1,16 +1,32 @@
-# React + Vite
+# Smart Hostel UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the front-end application for the Smart Hostel Management System, built with **React**, **Vite**, and **Bootstrap**. 
+It features a highly responsive and modern design using secure stateless architecture and JWT implementations.
 
-Currently, two official plugins are available:
+## Technology Stack
+- **Framework:** React 18
+- **Build Tool:** Vite
+- **Routing:** React Router DOM
+- **UI & Styling:** Bootstrap 5, Reactstrap, Custom CSS / Glassmorphism
+- **API Communication:** Axios
+- **Authentication:** JWT (JSON Web Tokens) with Session Storage
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Getting Started
 
-## React Compiler
+### Prerequisites
+Make sure you have Node JS and NPM installed on your local environment.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Installation & Run
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the local development server:
+   ```bash
+   npm run dev
+   ```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Key Features
+- **Stateless Authentication:** Automatically handles JSON Web Tokens mapping to session storage constraints securely.
+- **Role Detection:** Dynamically unpacks and leverages JWT properties.
+- **Enterprise Features:** Readily scales for bed allocation, visitor tracking, rent payments, and internal maintenance complaints.
