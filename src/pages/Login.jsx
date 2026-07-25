@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, FormGroup, Label, Input, Button, Alert, Spinner } from 'reactstrap';
-import { FaUser, FaLock, FaUserShield, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaUser, FaLock, FaEye, FaEyeSlash, FaBuilding } from 'react-icons/fa';
 import authService from '../services/authService';
-import { validateLoginForm } from '../utils/validation';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
+  const [formData, setFormData] = useState({ username: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -16,10 +14,6 @@ const Login = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    // Clear error for field on type
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
-    }
     setServerError('');
   };
 
@@ -27,23 +21,24 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Client Validation
-    const validationErrors = validateLoginForm(formData.email, formData.password);
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    if (!formData.username || !formData.password) {
+      setServerError('Please enter both username and password.');
       return;
     }
 
     setIsLoading(true);
     setServerError('');
-    
+
     try {
-      await authService.login(formData.email, formData.password);
-      // Navigation on Success
-      navigate('/dashboard');
+      await authService.login(formData.username, formData.password);
+      const role = authService.getUserRole();
+      if (role === "ROLE_TENANT") {
+        navigate('/payments');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
-      setServerError(err.message || 'An error occurred during login. Please try again.');
+      setServerError(err.message || 'Login failed. Please check credentials.');
     } finally {
       setIsLoading(false);
     }
@@ -53,70 +48,69 @@ const Login = () => {
     <div className="flex-grow-1 d-flex flex-column justify-content-center align-items-center py-5">
       <Container>
         <Row className="justify-content-center">
-          <Col md="6" lg="5">
-            <div className="glass-card p-5">
+          <Col md="7" lg="5">
+            <div className="glass-panel p-4 p-md-5">
               <div className="text-center mb-4">
-                <FaUserShield size={48} className="text-primary mb-3" />
-                <h3 className="fw-bold mb-1">Welcome Back</h3>
-                <p className="text-muted small">Please login to your account</p>
+                <div
+                  className="mx-auto mb-3 p-3 rounded-circle d-inline-flex align-items-center justify-content-center"
+                  style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.3) 0%, rgba(79,70,229,0.1) 100%)', color: '#818cf8' }}
+                >
+                  <FaBuilding size={36} />
+                </div>
+                <h3 className="fw-extrabold mb-1 text-white">Smart Hostel Login</h3>
+                <p className="text-muted-custom small">Access Hostel & PG Operations Portal</p>
               </div>
 
-              {serverError && <Alert color="danger" className="border-0 bg-danger bg-opacity-25 text-danger">{serverError}</Alert>}
+              {serverError && (
+                <Alert color="danger" className="border-0 bg-danger bg-opacity-25 text-danger small py-2 mb-4">
+                  {serverError}
+                </Alert>
+              )}
 
-              <Form onSubmit={handleSubmit} noValidate>
-                <div className="form-floating mb-4">
+              <Form onSubmit={handleSubmit}>
+                <FormGroup className="mb-3">
+                  <Label className="text-muted-custom small fw-semibold">
+                    <FaUser className="me-2 mb-1 text-indigo-400" /> Username or Email
+                  </Label>
                   <Input
-                    type="email"
-                    name="email"
-                    id="email"
-                    placeholder="name@example.com"
-                    className={`bg-dark text-white border-secondary shadow-sm ${errors.email ? 'is-invalid' : ''}`}
-                    value={formData.email}
+                    type="text"
+                    name="username"
+                    placeholder="Enter username or email"
+                    className="form-input-dark"
+                    value={formData.username}
                     onChange={handleChange}
-                    style={{ borderRadius: '0.75rem' }}
                   />
-                  <Label for="email" className="text-white-50"><FaUser className="me-2 mb-1" />Username / Email</Label>
-                  {errors.email && <div className="invalid-feedback">{errors.email}</div>}
-                </div>
+                </FormGroup>
 
-                <div className="form-floating mb-4 position-relative">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    id="password"
-                    placeholder="Password"
-                    className={`bg-dark text-white border-secondary shadow-sm ${errors.password ? 'is-invalid' : ''}`}
-                    value={formData.password}
-                    onChange={handleChange}
-                    style={{ borderRadius: '0.75rem', paddingRight: '3rem' }}
-                  />
-                  <Label for="password" className="text-white-50"><FaLock className="me-2 mb-1" />Password</Label>
-                  <div className="position-absolute d-flex align-items-center" style={{ top: 0, bottom: 0, right: '15px', cursor: 'pointer', zIndex: 10 }}>
-                    <span onClick={togglePassword} className="text-white-50 p-2">
-                       {showPassword ? <FaEyeSlash /> : <FaEye />}
-                    </span>
+                <FormGroup className="mb-4 position-relative">
+                  <Label className="text-muted-custom small fw-semibold">
+                    <FaLock className="me-2 mb-1 text-indigo-400" /> Password
+                  </Label>
+                  <div className="position-relative">
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      placeholder="Enter password"
+                      className="form-input-dark pe-5"
+                      value={formData.password}
+                      onChange={handleChange}
+                    />
+                    <div
+                      className="position-absolute d-flex align-items-center"
+                      style={{ top: 0, bottom: 0, right: '15px', cursor: 'pointer', zIndex: 10 }}
+                      onClick={togglePassword}
+                    >
+                      {showPassword ? <FaEyeSlash className="text-muted-custom" /> : <FaEye className="text-muted-custom" />}
+                    </div>
                   </div>
-                  {errors.password && <div className="invalid-feedback">{errors.password}</div>}
-                </div>
+                </FormGroup>
 
-                <div className="d-flex justify-content-between align-items-center mb-4">
-                  <FormGroup check className="mb-0">
-                    <Input type="checkbox" id="remember" className="form-check-input" />
-                    <Label check for="remember" className="small text-muted mb-0">
-                      Remember me
-                    </Label>
-                  </FormGroup>
-                  <a href="#forgot" className="small text-primary">Forgot Password?</a>
-                </div>
-
-                <Button 
-                  type="submit" 
-                  color="primary" 
-                  className="btn-primary-custom w-100 py-3 fw-bold shadow-lg" 
-                  style={{ borderRadius: '0.75rem', fontSize: '1.1rem' }}
+                <Button
+                  type="submit"
+                  className="btn-indigo w-100 py-3 fw-bold shadow-lg"
                   disabled={isLoading}
                 >
-                  {isLoading ? <><Spinner size="sm" className="me-2" /> Logging in...</> : 'Login'}
+                  {isLoading ? <><Spinner size="sm" className="me-2" /> Authenticating...</> : 'Sign In to Portal'}
                 </Button>
               </Form>
             </div>
